@@ -120,6 +120,15 @@ A plain vanilla transfer with one change: where the item ends up.
 - **`resolveDestination`.** A restricted bag only turns an item away when the move actually runs. A shoulder holster reports room right up until it holds its second magazine, so a queue planned while it was empty sends too many items to it. Those items are redirected to the next bag that will take them. If none will, the move is dropped quietly, because a transfer that fails outright resets the whole queue behind it. This runs before `ISInventoryTransferAction:start` creates the item transaction, so the move is registered against the bag the item actually goes into.
 - **`isValid` never returns false.** A failing action calls `stop()`, which resets the whole timed action queue, so one refused move would cancel every later step of the reload. Setting `dontAdd` uses vanilla's own no-op path: `start()` zeroes the timer and `transferItem()` moves nothing, so the action completes having done nothing and the queue carries on.
 
+### Build 42.23 manual chambering (parked, 2026-12-11)
+Not handled yet (user: leave the Gunworks problems alone for now). On 42.23, at Reloading 5+, vanilla's
+`ISReloadWeaponAction:perform` queues its new `ISChamberRound` (one loose round from the inventory straight into the
+chamber, a "+1" top-off) instead of `ISRackFirearm` after a reload of a rack-after-shot gun. Reload All on a
+loose-round Guns of Marz bolt, lever or pump gun (`BeginAutomaticReload`, MagazineBag_Core.lua ~761) gets that step in
+multiplayer right after the reload, before `MagazineBag_ContinueReload`. The step adds the round without a Gunworks
+AmmoList entry, so `GetLastRound` (Core.lua ~480-486), which takes the last AmmoList entry as the chambered round, no
+longer holds. Root cause and the parked options: Guns of Tien's CLAUDE.md, "Build 42.23 manual chambering vs Gunworks".
+
 ## MagazineBag_ContinueReload.lua
 `ISEjectMagazine` creates the ejected magazine with `instanceItem()` when its animation finishes. That means the item doesn't exist while the reload is being planned. This action sits after the eject and runs the planning again, when the magazine is an ordinary spare.
 - **Waiting for the server (MP).** On a client the eject, the speedloader insert, the loose-round revolver reload and the box craft all run on the server (`loadAmmo`/`unloadAmmo`/`animEvent` skip their work when `isClient()`). The client only learns the result from `SyncItemFields`/`SyncHandWeaponFields`/add and remove item packets, which are RELIABLE but unordered, while the action's Done is RELIABLE_ORDERED, so the Done can arrive first. The next action starts the moment the Done is handled, so planning straight away sometimes saw the state from before: the speedloader just emptied into the revolver still looking full, or rounds the revolver had just taken still in the inventory. The plan then either found nothing to do, or queued a load whose rounds were gone; that load's `start()` calls `forceStop()`, which resets the queue. Either way the reload stopped after the first step, and a second use of the radial worked.
