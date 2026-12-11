@@ -40,7 +40,6 @@ function MagazineBag_AwaitRounds:new(character, roundType)
     o.dependents = {}
     o.maxTime = 1
     o.useProgressBar = false
-    o.stopOnAim = false
     o.stopOnWalk = false
     o.stopOnRun = not MagazineBag_Core.HasRunningReload(character)
     return o

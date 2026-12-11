@@ -171,10 +171,40 @@ local function GetStackedSplit(weapon)
     return state, group, Stacked
 end
 
+local magazineCapacities = {}
+
+local function MagazineCapacity(magazineType)
+    if not magazineType or magazineType == "" then return nil end
+    if magazineCapacities[magazineType] == nil then
+        local magazine = instanceItem(magazineType)
+        local capacity = magazine and magazine:getMaxAmmo() or 0
+        magazineCapacities[magazineType] = capacity > 0 and capacity or false
+    end
+    return magazineCapacities[magazineType] or nil
+end
+
+local function SeatedMagazineType(weapon)
+    local modData = weapon:hasModData() and weapon:getModData()
+    if modData and type(modData.MagazineType) == "string" and modData.MagazineType ~= "" then
+        return modData.MagazineType
+    end
+    local part = weapon:getWeaponPart("Clip") or weapon:getWeaponPart("Magazine")
+    if part then return part:getFullType() end
+    return weapon:getMagazineType()
+end
+
+local function GunCapacity(weapon)
+    if GetFeedKind(weapon) == "magazine" then
+        local capacity = MagazineCapacity(SeatedMagazineType(weapon))
+        if capacity then return capacity end
+    end
+    return weapon:getMaxAmmo() or 0
+end
+
 function MagazineBag_Core.GetGunMagazineFill(weapon)
     local current = weapon:getCurrentAmmoCount() or 0
     local state, group, Stacked = GetStackedSplit(weapon)
-    if not state then return current, weapon:getMaxAmmo() or 0 end
+    if not state then return current, GunCapacity(weapon) end
 
     local reserve = 0
     for side, rounds in pairs(state.rounds) do
@@ -706,8 +736,7 @@ function MagazineBag_Core.HasLooseRoundWork(player)
     return entry ~= nil and accept(entry)
 end
 
-function MagazineBag_Core.ReloadMagazines(player, pass, run)
-    if not player then return end
+local function PlanReload(player, pass, run)
     pass = pass or 1
     run = run or MagazineBag_Boxes.NewRun()
 
@@ -927,6 +956,30 @@ function MagazineBag_Core.ReloadMagazines(player, pass, run)
 
     MagazineBag_Boxes.ReturnLeftovers(player, run)
     MagazineBag_Core.QueueStoreRounds(player, movedIn, loaded)
+end
+
+local function RunAction(add, run)
+    return function(...)
+        local args = { ... }
+        local action = args[#args]
+        if type(action) == "table" then
+            action.stopOnAim = true
+            action.magazineBagRun = run
+        end
+        return add(...)
+    end
+end
+
+function MagazineBag_Core.ReloadMagazines(player, pass, run)
+    if not player then return end
+    run = run or MagazineBag_Boxes.NewRun()
+
+    local add, addAfter = ISTimedActionQueue.add, ISTimedActionQueue.addAfter
+    ISTimedActionQueue.add = RunAction(add, run)
+    ISTimedActionQueue.addAfter = RunAction(addAfter, run)
+    local ok, err = pcall(PlanReload, player, pass, run)
+    ISTimedActionQueue.add, ISTimedActionQueue.addAfter = add, addAfter
+    if not ok then error(err) end
 end
 
 function MagazineBag_Core.FindBagForItem(player, item, exclude)

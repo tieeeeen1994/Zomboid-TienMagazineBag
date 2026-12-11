@@ -17,7 +17,7 @@ Revolvers, shotguns, lever-actions and the hunting rifle are supported too, stor
 
 Containers that only accept certain items are respected. Assign a shoulder holster and it takes the two pistol magazines it will hold, while everything else carries on to your next bag.
 
-Cartons and crates Reload All opens put the boxes and cartons it did not need back in the bag they came from. If walking interrupts a box opening, the reload starts again once you stand still; running cancels it. With Tien's Skill Mastery's Running Reload, running no longer stops this mod's reloads, and a box opening cut short by running starts again too.
+Cartons and crates Reload All opens put the boxes and cartons it did not need back in the bag they came from. If walking interrupts a box opening, the reload starts again once you stand still; running or aiming cancels it. Climbing over a fence, through a window, or up or down a sheet rope or ladder pauses it: you climb at once, and it carries on once you are done. With Tien's Skill Mastery's Running Reload, running no longer stops this mod's reloads, and a box opening cut short by running starts again too.
 
 Each entry can be turned on or off, per player, in Settings, and each has its own key in the game's key bindings (Tien's Ammo Bags section), unbound until you set one.
 

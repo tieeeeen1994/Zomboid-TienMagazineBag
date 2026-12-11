@@ -19,7 +19,6 @@ function MagazineBag_SetAmmoType:new(character, magazine, roundType)
     o.roundType = roundType
     o.maxTime = 1
     o.useProgressBar = false
-    o.stopOnAim = false
     o.stopOnWalk = false
     o.stopOnRun = not MagazineBag_Core.HasRunningReload(character)
     return o
