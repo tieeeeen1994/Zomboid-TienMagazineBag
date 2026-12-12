@@ -8,7 +8,8 @@ function MagazineBag_TransferAction:resolveDestination()
     self.resolvedDestination = true
 
     if not self.item or not self.destContainer then return end
-    if self.destContainer:isItemAllowed(self.item) then return end
+    if self.destContainer == self.character:getInventory() then return end
+    if self.destContainer:hasRoomFor(self.character, self.item) then return end
 
     local bagContainer = MagazineBag_Core.FindBagForItem(self.character, self.item, self.destContainer)
     if bagContainer then
@@ -26,6 +27,10 @@ function MagazineBag_TransferAction:isValid()
     end
 
     return true
+end
+
+function MagazineBag_TransferAction:canMergeAction(action)
+    return ISInventoryTransferAction.canMergeAction(self, action) and round(action.item:getWeight(), 3) <= 0.1
 end
 
 function MagazineBag_TransferAction:create()

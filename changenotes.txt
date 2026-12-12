@@ -1,0 +1,14 @@
+3.1.2
+
+Store Ammo
+- Store All Ammo sometimes left magazines in your main inventory. A loaded magazine was counted at its empty weight, so too many were sent to one bag and the ones that did not fit stayed behind. They now go to your next ammo bag.
+- Bags that limit how heavy a single item can be (the ALICE belt with suspenders, for example) stopped taking magazines and rounds after the first few. They now fill up to their real capacity.
+- A magazine a bag turns away when it gets there (a full bag, a shoulder holster that already holds two) now goes to your next ammo bag instead of staying in your main inventory.
+
+Reload All
+- Aiming now cancels the reload at any step.
+- Climbing over a fence, through a window, or up or down a sheet rope or ladder pauses the reload: you climb at once, and it carries on once you are done.
+- On a server, guns that take magazines of several sizes no longer stop the reload early after fetching rounds.
+
+Fetch Fresh Ammo
+- Loaded magazines count at their real weight, so fetching no longer leaves you slightly over your carry weight.

@@ -427,12 +427,12 @@ function MagazineBag_Core.HasReloadableMagazines(player)
 end
 
 local function StoreInBag(player, item, inventory, magazineBags, reserved)
-    local weight = item:getActualWeight()
+    local weight = item:getUnequippedWeight()
 
     for index, bag in ipairs(magazineBags) do
         local bagContainer = bag:getItemContainer()
-        if bagContainer and bagContainer:isItemAllowed(item)
-                and bagContainer:hasRoomFor(player, reserved[index] + weight) then
+        if bagContainer and bagContainer:hasRoomFor(player, item)
+                and reserved[index] + weight <= bagContainer:getFreeCapacity(player) + 0.001 then
             reserved[index] = reserved[index] + weight
             ISTimedActionQueue.add(MagazineBag_TransferAction:new(player, item, inventory, bagContainer))
             return
@@ -1232,7 +1232,7 @@ function MagazineBag_Core.FetchFreshAmmoFromBag(player)
                     end
 
                     if wanted then
-                        local weight = item:getActualWeight()
+                        local weight = item:getUnequippedWeight()
                         local cost = weight * reduction
                         if (unlimited or added + cost <= budget)
                                 and playerInventory:hasRoomFor(player, fetched + weight) then
