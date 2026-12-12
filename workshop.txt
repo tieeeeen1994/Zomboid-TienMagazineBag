@@ -32,5 +32,7 @@ description=Speedloaders and stripper clips - stored, refilled and fetched like 
 description=Taped jungle magazines - with two 30 round magazines taped together in your gun, Reload All counts both sides, takes the pack out at the end and refills the side you emptied too. Your Reload key still flips to the other side.
 description=
 description=To choose which round a magazine, speedloader, revolver, shotgun or lever-action is filled with, right click it and pick "Assign Ammo". Its tooltip shows your choice, and a magazine keeps it while it is in your gun. Anything assigned only ever takes its own round, whether you reload from the radial menu or with your Reload key. If you run out of that round it waits, rather than taking something else. Speedloaders without a round of their own follow the revolver in your hand. Pick "Unassign Ammo" to go back to filling it with whatever rounds you have.
+description=
+description=[url=https://ko-fi.com/tieeeeen1994][img]https://i.imgur.com/30OK0zE.png[/img][/url]
 tags=Build 41;Build 42;Balance;Military;Multiplayer;QoL
 visibility=public
